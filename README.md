@@ -2,6 +2,29 @@
 
 A machine learning project that predicts borrower Probability of Default (PD) on the [Give Me Some Credit](https://www.kaggle.com/c/GiveMeSomeCredit) (GMSC) dataset. It trains Logistic Regression, XGBoost and LightGBM models, optionally tunes them with Optuna, picks the best on validation ROC-AUC, calibrates the probabilities (isotonic or Platt), and explains predictions with SHAP. Everything runs locally.
 
+## Contents
+- [Dataset](#dataset)
+- [Project Structure](#project-structure)
+- [Setup](#setup)
+- [Train](#train)
+- [Predict](#predict)
+- [Feature Engineering & Preprocessing](#feature-engineering--preprocessing)
+- [Results](#results)
+- [Explainability (SHAP)](#explainability-shap)
+- [Tests](#tests)
+
+## Dataset
+
+**Give Me Some Credit (GMSC)** — Kaggle / Industry Benchmark Credit Risk Dataset.
+
+| Property | Value | Notes |
+|---|---|---|
+| **Total Samples** | 150,000 | 105,000 Train / 22,500 Val / 22,500 Test |
+| **Features** | 10 raw borrower attributes | Financial utilization, age, debt ratio, income, delinquencies |
+| **Target Variable** | `SeriousDlqin2yrs` | Binary (1 = Serious delinquency, 0 = Otherwise) |
+| **Class Imbalance** | 6.68% Positive Rate | Handled via `scale_pos_weight` $\approx 13.96$ |
+| **Missingness** | `MonthlyIncome` (19.8%), `NumberOfDependents` (2.6%) | Handled via median imputation with missingness flags |
+
 ## Project Structure
 
 ```
@@ -79,50 +102,6 @@ print(predict(borrower_dict_or_list, artifacts, explain=True))
 
 Each result has `pd` (calibrated probability), `status` (`DECLINED` if `pd >= RISK_THRESHOLD`, default 0.10, set via the `RISK_THRESHOLD` environment variable), `model_version`, and `risk_drivers`. SHAP risk drivers are returned for declined borrowers or when `--explain` / `explain=True` is set. They are only available for tree models (XGBoost, LightGBM).
 
-## Tests
-
-```bash
-uv run pytest
-```
-
----
-
-## Dataset Specifications
-
-**Give Me Some Credit (GMSC)** — Kaggle / Industry Benchmark Credit Risk Dataset.
-
-| Property | Value | Notes |
-|---|---|---|
-| **Total Samples** | 150,000 | 105,000 Train / 22,500 Val / 22,500 Test |
-| **Features** | 10 raw borrower attributes | Financial utilization, age, debt ratio, income, delinquencies |
-| **Target Variable** | `SeriousDlqin2yrs` | Binary (1 = Serious delinquency, 0 = Otherwise) |
-| **Class Imbalance** | 6.68% Positive Rate | Handled via `scale_pos_weight` $\approx 13.96$ |
-| **Missingness** | `MonthlyIncome` (19.8%), `NumberOfDependents` (2.6%) | Handled via median imputation with missingness flags |
-
----
-
-## Performance Leaderboard & Calibration
-
-Three candidate algorithms were optimized and evaluated on a held-out validation set ($N=22,500$) using dynamic class imbalance weighting.
-
-### Validation Leaderboard (Optuna-Tuned, 50 Trials)
-
-| Model | ROC-AUC | PR-AUC | Brier Score | Selection Status |
-|---|---|---|---|---|
-| **LightGBM (Tuned)** | **0.8731** | **0.4149** | **0.1417** | **Selected for Production** |
-| XGBoost (Tuned) | 0.8725 | 0.4137 | 0.1396 | Benchmark |
-| Logistic Regression | 0.8678 | 0.3981 | 0.1442 | Baseline |
-
-### Isotonic Probability Calibration (Held-Out Test Set)
-
-Raw gradient-boosting scores produce uncalibrated probabilities. Applying Isotonic Regression trained on validation predictions yielded significant calibration improvements on the test set ($N=22,500$):
-
-- **Raw Model Brier Score**: `0.1421`
-- **Calibrated Brier Score**: **`0.0487`** (*~65.7% error reduction*)
-- **Brier Skill Score (BSS)**: **`0.2190`**
-
----
-
 ## Feature Engineering & Preprocessing
 
 ### Deterministic Features
@@ -149,9 +128,27 @@ QuantileClipper (0.5th – 99.5th percentile bounds fitted on X_train only)
 RobustScaler (Centres on median, scales by IQR)
 ```
 
----
+## Results
 
-## Explainability Architecture (SHAP)
+Three candidate algorithms were optimized and evaluated on a held-out validation set ($N=22,500$) using dynamic class imbalance weighting.
+
+### Validation Leaderboard (Optuna-Tuned, 50 Trials)
+
+| Model | ROC-AUC | PR-AUC | Brier Score | Selection Status |
+|---|---|---|---|---|
+| **LightGBM (Tuned)** | **0.8731** | **0.4149** | **0.1417** | **Selected for Production** |
+| XGBoost (Tuned) | 0.8725 | 0.4137 | 0.1396 | Benchmark |
+| Logistic Regression | 0.8678 | 0.3981 | 0.1442 | Baseline |
+
+### Isotonic Probability Calibration (Held-Out Test Set)
+
+Raw gradient-boosting scores produce uncalibrated probabilities. Applying Isotonic Regression trained on validation predictions yielded significant calibration improvements on the test set ($N=22,500$):
+
+- **Raw Model Brier Score**: `0.1421`
+- **Calibrated Brier Score**: **`0.0487`** (*~65.7% error reduction*)
+- **Brier Skill Score (BSS)**: **`0.2190`**
+
+## Explainability (SHAP)
 
 ### Why SHAP is Essential in Credit Risk
 SHAP (SHapley Additive exPlanations) grounds model decisions in cooperative game theory. In credit risk, SHAP fulfills three critical requirements:
@@ -159,7 +156,7 @@ SHAP (SHapley Additive exPlanations) grounds model decisions in cooperative game
 2. **Model Risk Governance (SR 11-7 / Basel III)**: Provides transparent validation that tree models rely on intuitive financial logic rather than spurious artifacts.
 3. **Additive Credit Attribution**: Quantifies exact feature-level probability shifts for each borrower.
 
-#### Global Feature Impact (Production LightGBM Model)
+#### Global Feature Impact (LightGBM)
 
 | Rank | Feature | Mean \|SHAP\| | Impact Description |
 |---|---|---|---|
@@ -168,3 +165,9 @@ SHAP (SHapley Additive exPlanations) grounds model decisions in cooperative game
 | **3** | `age` | **0.2433** | Borrower age |
 | **4** | `HasDelinquency` | **0.2098** | Binary indicator of prior late payments |
 | **5** | `NumberOfOpenCreditLinesAndLoans` | **0.1120** | Total open credit accounts |
+
+## Tests
+
+```bash
+uv run pytest
+```
