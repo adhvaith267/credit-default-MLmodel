@@ -18,18 +18,14 @@ dependencies = [
     "shap>=0.43.0",
 ]
 
-[project.scripts]
-credit-train = "credit_default_pd.train:main"
-credit-predict = "credit_default_pd.predict:main"
-
-[build-system]
-requires = ["uv_build>=0.12.5,<0.14.0"]
-build-backend = "uv_build"
-
-[tool.uv.build-backend]
-module-name = "credit_default_pd"
-
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
 ]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

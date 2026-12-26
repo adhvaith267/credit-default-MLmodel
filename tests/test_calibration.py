@@ -14,7 +14,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-from credit_default_pd.calibration import (
+from modeling.calibration import (
     PlattScaler,
     IsotonicCalibrator,
     fit_calibrator,

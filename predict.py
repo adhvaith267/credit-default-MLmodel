@@ -2,12 +2,12 @@
 predict.py — Load a trained GMSC PD model and score borrowers.
 
 Python usage:
-    from credit_default_pd.predict import load_artifacts, predict
+    from predict import load_artifacts, predict
     artifacts = load_artifacts("artifacts")
     results = predict(borrowers, artifacts)   # dict or list of dicts
 
 CLI usage:
-    uv run python -m credit_default_pd.predict \
+    uv run python predict.py \
         --model-dir artifacts --input borrowers.json [--explain]
 
 Each borrower needs the 10 raw GMSC columns (see RAW_INPUT_COLUMNS).
@@ -30,9 +30,9 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from credit_default_pd.calibration import calibrate_probabilities
-from credit_default_pd.config import CONFIG
-from credit_default_pd.explain import get_risk_drivers
+from modeling.calibration import calibrate_probabilities
+from config import CONFIG
+from evaluation.explain import get_risk_drivers
 
 logger = logging.getLogger(__name__)
 

@@ -2,7 +2,7 @@
 train.py — Train the GMSC probability-of-default model locally.
 
 Usage:
-    uv run python -m credit_default_pd.train \
+    uv run python train.py \
         --data-path data/cs-training.csv \
         --model-dir artifacts \
         --model all --tune --tune-trials 50
@@ -24,31 +24,31 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from credit_default_pd.calibration import (
+from modeling.calibration import (
     fit_calibrator,
     calibrate_probabilities,
 )
-from credit_default_pd.config import CONFIG
-from credit_default_pd.evaluation import (
+from config import CONFIG
+from evaluation.metrics import (
     evaluate_model,
     compare_models,
     brier_skill_score,
 )
-from credit_default_pd.explain import (
+from evaluation.explain import (
     shap_summary_dict,
 )
-from credit_default_pd.models import (
+from modeling.models import (
     build_logistic_model,
     build_xgboost_model,
     build_lightgbm_model,
     XGBClassifier,
     LGBMClassifier,
 )
-from credit_default_pd.preprocessing import (
+from data_processing.preprocessing import (
     build_preprocessing_pipeline,
     split_features_target,
 )
-from credit_default_pd.tuning import (
+from modeling.tuning import (
     tune_xgboost,
     tune_lightgbm,
 )

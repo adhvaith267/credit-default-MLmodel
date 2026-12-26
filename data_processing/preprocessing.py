@@ -8,7 +8,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import RobustScaler
 
-from credit_default_pd.features import add_gmsc_features
+from data_processing.features import add_gmsc_features
 
 
 ID_COLUMNS = [

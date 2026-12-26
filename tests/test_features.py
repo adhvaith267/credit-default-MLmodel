@@ -13,7 +13,7 @@ import pytest
 pd = pytest.importorskip("pandas")
 np = pytest.importorskip("numpy")
 
-from credit_default_pd.features import add_gmsc_features
+from data_processing.features import add_gmsc_features
 
 
 # ---------------------------------------------------------------------------

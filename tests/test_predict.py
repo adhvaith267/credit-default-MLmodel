@@ -13,7 +13,7 @@ np = pytest.importorskip("numpy")
 pd = pytest.importorskip("pandas")
 
 from unittest.mock import MagicMock, patch
-from credit_default_pd.predict import (
+from predict import (
     to_dataframe,
     predict,
     RAW_INPUT_COLUMNS,
@@ -82,7 +82,7 @@ class TestPredict:
         assert result[0]["status"] == "APPROVED"
 
     def test_high_pd_is_declined(self):
-        with patch("credit_default_pd.predict.get_risk_drivers", return_value=["x"]):
+        with patch("predict.get_risk_drivers", return_value=["x"]):
             result = predict(VALID_BORROWER, _artifacts(0.5))
         assert result[0]["status"] == "DECLINED"
         assert result[0]["risk_drivers"] == ["x"]
@@ -90,7 +90,7 @@ class TestPredict:
     def test_pd_is_clipped_to_0_1(self):
         artifacts = _artifacts(0.5)
         artifacts["calibrator"].predict_proba.return_value = np.array([1.5])
-        with patch("credit_default_pd.predict.get_risk_drivers", return_value=[]):
+        with patch("predict.get_risk_drivers", return_value=[]):
             result = predict(VALID_BORROWER, artifacts)
         assert result[0]["pd"] <= 1.0
 

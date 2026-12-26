@@ -6,22 +6,23 @@ A machine learning project that predicts borrower Probability of Default (PD) on
 
 ```
 credit-default-pd-model/
-├── src/credit_default_pd/
-│   ├── config.py          # default paths, random seed, target column
+├── config.py              # default paths, random seed, target column
+├── train.py               # train, calibrate, evaluate and save the model
+├── predict.py             # load a saved model and score borrowers
+├── data_processing/
 │   ├── features.py        # deterministic feature engineering
-│   ├── preprocessing.py   # cleaning, imputation, clipping, scaling pipeline
+│   └── preprocessing.py   # cleaning, imputation, clipping, scaling pipeline
+├── modeling/
 │   ├── models.py          # model builders (logistic, XGBoost, LightGBM)
 │   ├── tuning.py          # Optuna hyperparameter search
-│   ├── calibration.py     # isotonic / Platt probability calibration
-│   ├── evaluation.py      # ROC-AUC, PR-AUC, Brier, Brier skill score
-│   ├── explain.py         # SHAP global importance and per-borrower drivers
-│   ├── train.py           # training entry point
-│   └── predict.py         # load artifacts and score borrowers
+│   └── calibration.py     # isotonic / Platt probability calibration
+├── evaluation/
+│   ├── metrics.py         # ROC-AUC, PR-AUC, Brier, Brier skill score
+│   └── explain.py         # SHAP global importance and per-borrower drivers
 ├── tests/                 # pytest unit tests
 ├── data/                  # put cs-training.csv here (git-ignored)
 ├── artifacts/             # trained model output (git-ignored)
-├── pyproject.toml
-└── uv.lock
+└── pyproject.toml, uv.lock
 ```
 
 ## Setup
@@ -37,7 +38,7 @@ Download `cs-training.csv` from the Kaggle competition and save it as `data/cs-t
 ## Train
 
 ```bash
-uv run credit-train --data-path data/cs-training.csv --model-dir artifacts --model all --tune --tune-trials 50
+uv run python train.py --data-path data/cs-training.csv --model-dir artifacts --model all --tune --tune-trials 50
 ```
 
 Options: `--model {logistic,xgboost,lightgbm,all}`, `--tune`, `--tune-trials N`, `--calibration-method {isotonic,platt}`, `--val-size`, `--test-size`, `--random-state`.
@@ -64,13 +65,13 @@ Save one borrower (or a list) as JSON with the 10 raw columns:
 ```
 
 ```bash
-uv run credit-predict --model-dir artifacts --input borrower.json [--explain]
+uv run python predict.py --model-dir artifacts --input borrower.json [--explain]
 ```
 
 From Python:
 
 ```python
-from credit_default_pd.predict import load_artifacts, predict
+from predict import load_artifacts, predict
 
 artifacts = load_artifacts("artifacts")
 print(predict(borrower_dict_or_list, artifacts, explain=True))
