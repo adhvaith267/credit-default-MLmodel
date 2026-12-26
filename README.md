@@ -51,8 +51,12 @@ The project trains Logistic Regression, XGBoost and LightGBM models on the [Give
 ```
 credit-default-pd-model/
 ├── config.py              # default paths, random seed, target column
-├── train.py               # train, calibrate, evaluate and save the model
-├── predict.py             # load a saved model and score borrowers
+├── train.py               # training command-line entry point
+├── predict.py             # prediction command-line entry point and API
+├── training/
+│   ├── data.py            # data loading and stratified splitting
+│   ├── pipeline.py        # training, selection, calibration and evaluation
+│   └── artifacts.py       # save models and metrics
 ├── data_processing/
 │   ├── features.py        # deterministic feature engineering
 │   └── preprocessing.py   # cleaning, imputation, clipping, scaling pipeline
@@ -62,10 +66,12 @@ credit-default-pd-model/
 │   └── calibration.py     # isotonic / Platt probability calibration
 ├── evaluation/
 │   ├── metrics.py         # ROC-AUC, PR-AUC, Brier, Brier skill score
-│   └── explain.py         # SHAP global importance and per-borrower drivers
+│   └── explain.py         # SHAP global importance and borrower risk drivers
+├── examples/
+│   └── borrower.json      # sample prediction input
 ├── tests/                 # pytest unit tests
-├── data/                  # put cs-training.csv here (git-ignored)
-├── artifacts/             # trained model output (git-ignored)
+├── data/                  # put cs-training.csv here (CSV is git-ignored)
+├── artifacts/             # trained model output (contents are git-ignored)
 ├── requirements.txt       # pip dependencies
 └── pyproject.toml, uv.lock
 ```
@@ -103,7 +109,13 @@ Output in `artifacts/`: `model.joblib`, `preprocessor.joblib`, `calibrator.jobli
 
 ## Predict
 
-Save one borrower (or a list) as JSON with the 10 raw columns:
+A ready-to-use example is available at `examples/borrower.json`:
+
+```bash
+uv run python predict.py --model-dir artifacts --input examples/borrower.json --explain
+```
+
+You can also create a JSON file containing one borrower (or a list) with the 10 raw columns:
 
 ```json
 {

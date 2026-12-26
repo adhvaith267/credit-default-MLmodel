@@ -13,12 +13,14 @@ __pycache__/
 .coverage
 
 # Datasets — download separately (Kaggle), never in Git
-data/
+data/*
+!data/.gitkeep
 datasets/
 *.csv
 
 # Trained model artifacts — regenerate with training
-artifacts/
+artifacts/*
+!artifacts/.gitkeep
 models/
 *.joblib
 *.pkl

@@ -9,4 +9,4 @@ optuna>=3.6.0
 shap>=0.43.0
 
 # Tests
-pytest>=8.0
+pytest>=9.1.1
