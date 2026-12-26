@@ -16,7 +16,7 @@ import pytest
 pd = pytest.importorskip("pandas")
 np = pytest.importorskip("numpy")
 
-from financial_risk_analyst_ml.preprocessing import (
+from credit_default_pd.preprocessing import (
     GMSCDataCleaner,
     QuantileClipper,
     build_preprocessing_pipeline,

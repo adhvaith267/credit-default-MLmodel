@@ -12,12 +12,13 @@ __pycache__/
 .pytest_cache/
 .coverage
 
-# Datasets — stored in S3, never in Git
+# Datasets — download separately (Kaggle), never in Git
 data/
 datasets/
 *.csv
 
-# Model artifacts — stored in S3, never in Git
+# Trained model artifacts — regenerate with training
+artifacts/
 models/
 *.joblib
 *.pkl

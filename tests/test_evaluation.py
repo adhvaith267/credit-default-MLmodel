@@ -16,7 +16,7 @@ import pytest
 np = pytest.importorskip("numpy")
 pd = pytest.importorskip("pandas")
 
-from financial_risk_analyst_ml.evaluation import (
+from credit_default_pd.evaluation import (
     EvaluationResult,
     evaluate_model,
     compare_models,

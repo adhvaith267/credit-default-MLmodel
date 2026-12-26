@@ -1,15 +1,13 @@
 [project]
-name = "financial-risk-analyst-ml"
+name = "credit-default-pd-model"
 version = "0.1.0"
-description = "Probability-of-default (PD) model for the Give Me Some Credit dataset, with SageMaker training and serving."
+description = "Probability-of-default (PD) model for the Give Me Some Credit dataset. Train, calibrate, evaluate, explain and score locally."
 readme = "README.md"
 authors = [
     { name = "adhvaith267", email = "adhvaith.gv@gmail.com" }
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "sagemaker>=2.231.0,<3.0.0",
-    "botocore[crt]>=1.43.72",
     "scikit-learn>=1.2.0,<1.6.0",
     "pandas>=2.0.0,<3.0.0",
     "numpy>=1.24.0,<2.0.0",
@@ -20,9 +18,16 @@ dependencies = [
     "shap>=0.43.0",
 ]
 
+[project.scripts]
+credit-train = "credit_default_pd.train:main"
+credit-predict = "credit_default_pd.predict:main"
+
 [build-system]
-requires = ["uv_build>=0.12.5,<0.13.0"]
+requires = ["uv_build>=0.12.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "credit_default_pd"
 
 [dependency-groups]
 dev = [

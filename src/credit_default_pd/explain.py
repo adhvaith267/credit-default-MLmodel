@@ -18,7 +18,7 @@ from xgboost import XGBClassifier
 
 from typing import Union
 
-from financial_risk_analyst_ml.preprocessing import NUMERIC_FEATURES
+from credit_default_pd.preprocessing import NUMERIC_FEATURES
 
 # Type alias for tree-based models supported by SHAP TreeExplainer.
 TreeModel = Union[XGBClassifier, LGBMClassifier]

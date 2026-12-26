@@ -10,7 +10,7 @@ Both tuners:
 
 Usage
 -----
-    from financial_risk_analyst_ml.tuning import tune_xgboost, tune_lightgbm
+    from credit_default_pd.tuning import tune_xgboost, tune_lightgbm
 
     best_xgb_params = tune_xgboost(X_train, y_train, X_val, y_val, n_trials=50)
     best_lgb_params = tune_lightgbm(X_train, y_train, X_val, y_val, n_trials=50)

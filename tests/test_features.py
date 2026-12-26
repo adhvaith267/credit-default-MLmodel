@@ -2,7 +2,7 @@
 test_features.py — Unit tests for features.py
 
 These tests run with only pytest installed locally.
-pandas is imported via `uv run --with pandas pytest` or inside SageMaker.
+pandas is imported via `uv run --with pandas pytest`.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import pytest
 pd = pytest.importorskip("pandas")
 np = pytest.importorskip("numpy")
 
-from financial_risk_analyst_ml.features import add_gmsc_features
+from credit_default_pd.features import add_gmsc_features
 
 
 # ---------------------------------------------------------------------------

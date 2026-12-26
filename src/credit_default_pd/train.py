@@ -1,25 +1,14 @@
 """
-train.py — Main training entry point for the GMSC PD model.
+train.py — Train the GMSC probability-of-default model locally.
 
-This script is the entry point for SageMaker training jobs and can also
-be run locally (with the appropriate ML dependencies available).
+Usage:
+    uv run python -m credit_default_pd.train \
+        --data-path data/cs-training.csv \
+        --model-dir artifacts \
+        --model all --tune --tune-trials 50
 
-SageMaker passes hyperparameters as CLI arguments and sets environment
-variables (SM_CHANNEL_TRAIN, SM_MODEL_DIR) that control where data is
-read from and where artifacts are written.
-
-Local usage:
-    uv run --with pandas --with scikit-learn --with xgboost --with lightgbm \
-           --with shap --with optuna \
-        python -m financial_risk_analyst_ml.train \
-        --data-path /tmp/cs-training.csv \
-        --model-dir /tmp/model-output \
-        --model all \
-        --tune \
-        --tune-trials 50
-
-SageMaker usage (handled automatically by the SDK):
-    The SDK sets SM_CHANNEL_TRAIN and SM_MODEL_DIR.
+Artifacts written to --model-dir:
+    model.joblib, preprocessor.joblib, calibrator.joblib, metrics.json
 """
 
 from __future__ import annotations
@@ -27,7 +16,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -36,31 +24,31 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from financial_risk_analyst_ml.calibration import (
+from credit_default_pd.calibration import (
     fit_calibrator,
     calibrate_probabilities,
 )
-from financial_risk_analyst_ml.config import CONFIG
-from financial_risk_analyst_ml.evaluation import (
+from credit_default_pd.config import CONFIG
+from credit_default_pd.evaluation import (
     evaluate_model,
     compare_models,
     brier_skill_score,
 )
-from financial_risk_analyst_ml.explain import (
+from credit_default_pd.explain import (
     shap_summary_dict,
 )
-from financial_risk_analyst_ml.models import (
+from credit_default_pd.models import (
     build_logistic_model,
     build_xgboost_model,
     build_lightgbm_model,
     XGBClassifier,
     LGBMClassifier,
 )
-from financial_risk_analyst_ml.preprocessing import (
+from credit_default_pd.preprocessing import (
     build_preprocessing_pipeline,
     split_features_target,
 )
-from financial_risk_analyst_ml.tuning import (
+from credit_default_pd.tuning import (
     tune_xgboost,
     tune_lightgbm,
 )
@@ -79,7 +67,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 def _str_to_bool(value: str | bool) -> bool:
-    """Parse bool CLI values; SageMaker passes hyperparameters as strings."""
+    """Parse bool CLI values given as strings."""
     if isinstance(value, bool):
         return value
     normalized = value.lower()
@@ -98,13 +86,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--data-path",
         type=str,
-        default=os.environ.get("SM_CHANNEL_TRAIN", "/opt/ml/input/data/train"),
+        default=str(CONFIG.data_path),
         help="Path to the CSV file or directory containing training data.",
     )
     parser.add_argument(
         "--model-dir",
         type=str,
-        default=os.environ.get("SM_MODEL_DIR", "/opt/ml/model"),
+        default=str(CONFIG.artifacts_dir),
         help="Directory where model artifacts will be saved.",
     )
     parser.add_argument(
@@ -135,7 +123,7 @@ def parse_args() -> argparse.Namespace:
         type=_str_to_bool,
         help=(
             "Run Optuna hyperparameter tuning for XGBoost and LightGBM "
-            "before final training. Adds ~5-10 min on a CPU instance."
+            "before final training. Adds several minutes on CPU."
         ),
     )
     parser.add_argument(
@@ -167,17 +155,10 @@ def load_data(data_path: str) -> pd.DataFrame:
     path = Path(data_path)
 
     if not path.exists():
-        logger.info("Local data file '%s' not found. Attempting to download from S3...", path)
-        try:
-            import boto3
-            s3 = boto3.client("s3", region_name=CONFIG.region)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            s3.download_file(CONFIG.bucket, CONFIG.gmsc_data_key, str(path))
-            logger.info("Downloaded s3://%s/%s -> %s", CONFIG.bucket, CONFIG.gmsc_data_key, path.resolve())
-        except Exception as err:
-            raise FileNotFoundError(
-                f"Data file '{data_path}' not found locally and S3 download failed: {err}"
-            ) from err
+        raise FileNotFoundError(
+            f"Data file '{data_path}' not found. Download cs-training.csv from "
+            "the Kaggle 'Give Me Some Credit' competition and place it there."
+        )
 
     if path.is_dir():
         csv_files = list(path.glob("*.csv"))
@@ -457,6 +438,9 @@ def train_and_evaluate(args: argparse.Namespace) -> None:
 # Entry point
 # ---------------------------------------------------------------------------
 
+def main() -> None:
+    train_and_evaluate(parse_args())
+
+
 if __name__ == "__main__":
-    args = parse_args()
-    train_and_evaluate(args)
+    main()

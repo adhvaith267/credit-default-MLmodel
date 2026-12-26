@@ -17,7 +17,7 @@ from lightgbm import LGBMClassifier
 from sklearn.linear_model import LogisticRegression
 from xgboost import XGBClassifier
 
-from financial_risk_analyst_ml.config import CONFIG
+from credit_default_pd.config import CONFIG
 
 __all__ = [
     "LGBMClassifier",

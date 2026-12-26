@@ -8,7 +8,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import RobustScaler
 
-from financial_risk_analyst_ml.features import add_gmsc_features
+from credit_default_pd.features import add_gmsc_features
 
 
 ID_COLUMNS = [
