@@ -1,8 +1,29 @@
+<div align="center">
+
 # credit-default-pd-model
 
-A machine learning project that predicts borrower Probability of Default (PD) on the [Give Me Some Credit](https://www.kaggle.com/c/GiveMeSomeCredit) (GMSC) dataset. It trains Logistic Regression, XGBoost and LightGBM models, optionally tunes them with Optuna, picks the best on validation ROC-AUC, calibrates the probabilities (isotonic or Platt), and explains predictions with SHAP. Everything runs locally.
+A machine learning project that predicts borrower Probability of Default (PD) on the Give Me Some Credit (GMSC) dataset, with Optuna hyperparameter tuning, isotonic probability calibration and SHAP explainability.
+
+![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)
+![LightGBM](https://img.shields.io/badge/Model-LightGBM-green)
+![XGBoost](https://img.shields.io/badge/Model-XGBoost-red)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.x-blue?logo=scikitlearn&logoColor=white)
+![SHAP](https://img.shields.io/badge/Explainability-SHAP-purple)
+![Optuna](https://img.shields.io/badge/Tuning-Optuna-lightgrey)
+![pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+
+</div>
+
+---
+
+## Overview
+
+The project trains Logistic Regression, XGBoost and LightGBM models on the [Give Me Some Credit](https://www.kaggle.com/c/GiveMeSomeCredit) dataset, optionally tunes them with Optuna, and picks the best on validation ROC-AUC. It then calibrates the probabilities (isotonic or Platt) and explains predictions with SHAP. Everything runs locally.
+
+---
 
 ## Contents
+- [Overview](#overview)
 - [Dataset](#dataset)
 - [Project Structure](#project-structure)
 - [Setup](#setup)
@@ -45,16 +66,28 @@ credit-default-pd-model/
 ├── tests/                 # pytest unit tests
 ├── data/                  # put cs-training.csv here (git-ignored)
 ├── artifacts/             # trained model output (git-ignored)
+├── requirements.txt       # pip dependencies
 └── pyproject.toml, uv.lock
 ```
 
 ## Setup
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.11+. Use [uv](https://docs.astral.sh/uv/) (recommended) or pip.
+
+With uv:
 
 ```bash
 uv sync
 ```
+
+Or with pip:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+With pip, run the commands below without the `uv run` prefix (for example `python train.py`).
 
 Download `cs-training.csv` from the Kaggle competition and save it as `data/cs-training.csv`.
 
