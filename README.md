@@ -1,6 +1,6 @@
 <div align="center">
 
-# credit-default-pd-model
+# credit-default-MLmodel
 
 A machine learning project that predicts borrower Probability of Default (PD) on the Give Me Some Credit (GMSC) dataset, with Optuna hyperparameter tuning, isotonic probability calibration and SHAP explainability.
 
