@@ -36,8 +36,7 @@ from evaluation.explain import get_risk_drivers
 
 logger = logging.getLogger(__name__)
 
-# Version tag embedded in every response so the backend can track
-# which model version produced each PD.
+# Version tag included in every prediction result.
 MODEL_VERSION = os.environ.get("MODEL_VERSION", "gmsc-v1")
 RISK_THRESHOLD = float(os.environ.get("RISK_THRESHOLD", "0.10"))
 

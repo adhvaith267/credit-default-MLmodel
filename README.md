@@ -15,7 +15,7 @@ A machine learning project that predicts borrower Probability of Default (PD) on
 
 ## Dataset
 
-**Give Me Some Credit (GMSC)** — Kaggle / Industry Benchmark Credit Risk Dataset.
+**Give Me Some Credit (GMSC)**, a Kaggle credit risk dataset.
 
 | Property | Value | Notes |
 |---|---|---|
@@ -105,7 +105,7 @@ Each result has `pd` (calibrated probability), `status` (`DECLINED` if `pd >= RI
 ## Feature Engineering & Preprocessing
 
 ### Deterministic Features
-All feature transformations are strictly deterministic with zero learned parameters:
+These features are computed with fixed formulas, so nothing is learned from the data:
 - `MonthlyIncome_missing`, `NumberOfDependents_missing` (Missingness indicators)
 - `TotalDelinquencyCount` (Sum of 30-59, 60-89, and 90+ day late counts)
 - `HasDelinquency`, `SevereDelinquency` (Binary risk flags)
@@ -130,41 +130,50 @@ RobustScaler (Centres on median, scales by IQR)
 
 ## Results
 
-Three candidate algorithms were optimized and evaluated on a held-out validation set ($N=22,500$) using dynamic class imbalance weighting.
+Results from training on the full GMSC training file with:
 
-### Validation Leaderboard (Optuna-Tuned, 50 Trials)
+```bash
+uv run python train.py --model all --tune --tune-trials 20
+```
 
-| Model | ROC-AUC | PR-AUC | Brier Score | Selection Status |
-|---|---|---|---|---|
-| **LightGBM (Tuned)** | **0.8731** | **0.4149** | **0.1417** | **Selected for Production** |
-| XGBoost (Tuned) | 0.8725 | 0.4137 | 0.1396 | Benchmark |
-| Logistic Regression | 0.8678 | 0.3981 | 0.1442 | Baseline |
+Split: 105,000 train / 22,500 validation / 22,500 test, stratified, `random_state=42`. Your numbers may differ slightly with a different number of tuning trials.
 
-### Isotonic Probability Calibration (Held-Out Test Set)
+### Validation Leaderboard
 
-Raw gradient-boosting scores produce uncalibrated probabilities. Applying Isotonic Regression trained on validation predictions yielded significant calibration improvements on the test set ($N=22,500$):
+| Model | ROC-AUC | PR-AUC | Brier Score |
+|---|---|---|---|
+| **LightGBM (tuned, selected)** | **0.8729** | **0.4150** | 0.1419 |
+| XGBoost (tuned) | 0.8723 | 0.4110 | 0.1407 |
+| Logistic Regression | 0.8678 | 0.3982 | 0.1443 |
 
-- **Raw Model Brier Score**: `0.1421`
-- **Calibrated Brier Score**: **`0.0487`** (*~65.7% error reduction*)
-- **Brier Skill Score (BSS)**: **`0.2190`**
+The best model is chosen by validation ROC-AUC.
+
+### Test Set (LightGBM)
+
+| Metric | Raw | Isotonic-calibrated |
+|---|---|---|
+| ROC-AUC | 0.8725 | 0.8716 |
+| PR-AUC | 0.4109 | 0.3920 |
+| Brier Score | 0.1422 | **0.0487** |
+
+The raw scores are inflated by class weighting (`scale_pos_weight`), so the raw Brier score is high. Isotonic calibration, fitted on the validation set, brings the probabilities back in line with the real default rate. The Brier Skill Score of the calibrated model is **0.2199**.
 
 ## Explainability (SHAP)
 
-### Why SHAP is Essential in Credit Risk
-SHAP (SHapley Additive exPlanations) grounds model decisions in cooperative game theory. In credit risk, SHAP fulfills three critical requirements:
-1. **Regulatory Compliance (Adverse Action Notices)**: Under laws such as the US Equal Credit Opportunity Act (ECOA) and FCRA, lenders are legally mandated to disclose the top specific financial reasons why an applicant was denied credit or given higher rates.
-2. **Model Risk Governance (SR 11-7 / Basel III)**: Provides transparent validation that tree models rely on intuitive financial logic rather than spurious artifacts.
-3. **Additive Credit Attribution**: Quantifies exact feature-level probability shifts for each borrower.
+SHAP values show how much each feature pushes a borrower's predicted PD up or down. The project uses them in two places:
 
-#### Global Feature Impact (LightGBM)
+- **Global importance** (`train.py`): mean |SHAP| on the test set, saved to `metrics.json`.
+- **Per-borrower risk drivers** (`predict.py`): the top 3 features raising a borrower's risk, returned for declined borrowers or when `--explain` is set. These work like the reasons given in a credit adverse-action notice.
 
-| Rank | Feature | Mean \|SHAP\| | Impact Description |
+### Top Features (LightGBM, test set)
+
+| Rank | Feature | Mean \|SHAP\| | Description |
 |---|---|---|---|
-| **1** | `RevolvingUtilizationOfUnsecuredLines` | **0.6511** | Credit card utilization ratio (Primary driver) |
-| **2** | `TotalDelinquencyCount` | **0.2944** | Combined historical delinquency events |
-| **3** | `age` | **0.2433** | Borrower age |
-| **4** | `HasDelinquency` | **0.2098** | Binary indicator of prior late payments |
-| **5** | `NumberOfOpenCreditLinesAndLoans` | **0.1120** | Total open credit accounts |
+| 1 | `RevolvingUtilizationOfUnsecuredLines` | 0.6606 | Credit card / revolving line utilization |
+| 2 | `TotalDelinquencyCount` | 0.3498 | Combined past-due events |
+| 3 | `age` | 0.2488 | Borrower age |
+| 4 | `HasDelinquency` | 0.1716 | Any prior late payment |
+| 5 | `NumberOfOpenCreditLinesAndLoans` | 0.1124 | Open credit accounts |
 
 ## Tests
 

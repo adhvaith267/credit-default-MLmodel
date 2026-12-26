@@ -144,7 +144,7 @@ def compare_models(
     """
     Build a comparison table from a list of EvaluationResult objects.
 
-    Useful for deciding which model to deploy.
+    Useful for choosing the best model.
     """
 
     rows = [r.to_dict() for r in results]
